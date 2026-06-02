@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vector Sticker Maker - Export SVG Stickers for Figma</title>
+  <meta name="description" content="Turn any PNG, JPEG, or SVG into a premium vector sticker with custom borders, smooth corners, and realistic drop shadows. Optimized for Figma and digital design.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">★</div>
+      <div class="logo-text">Stickerify</div>
+      <span class="logo-tag">SVG v1.0</span>
+    </div>
+    <div style="font-size: 13px; color: var(--color-text-muted);">
+      Drag, customize, and export vectors instantly
+    </div>
+  </header>
+
+  <!-- Main Application Container -->
+  <div class="app-container">
+    
+    <!-- Workspace Preview Area -->
+    <div class="preview-workspace">
+      
+      <!-- Background Checkerboard Selectors -->
+      <div class="preview-background-toggle">
+        <button id="bg-toggle-dark" class="bg-toggle-btn" data-bg="dark">Dark Grid</button>
+        <button id="bg-toggle-light" class="bg-toggle-btn active" data-bg="light">Light Grid</button>
+        <button id="bg-toggle-solid" class="bg-toggle-btn" data-bg="solid">Solid Indigo</button>
+      </div>
+
+      <!-- Live Sticker Preview -->
+      <div id="preview-wrapper" class="sticker-preview-wrapper bg-checkers-light">
+        <div class="preview-container" id="preview-container">
+          <!-- Upload Area (Initial State) -->
+          <label for="file-upload" class="upload-zone" id="upload-zone">
+            <span class="upload-icon">✦</span>
+            <h3 class="upload-title">Drop your image here</h3>
+            <p class="upload-subtitle">Supports SVG, PNG, or JPG (transparency works best!)</p>
+            <input type="file" id="file-upload" class="upload-input" accept=".svg,.png,.jpg,.jpeg">
+          </label>
+        </div>
+      </div>
+
+      <!-- Loading / Rendering Overlay -->
+      <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <p class="loading-text" id="loading-text">Generating sticker boundary...</p>
+      </div>
+
+    </div>
+
+    <!-- Sidebar Settings Panel -->
+    <div class="sidebar">
+      
+      <!-- File Metadata Info -->
+      <div class="sidebar-section" id="file-info-section" style="display: none;">
+        <div class="file-info-bar">
+          <span class="file-name" id="file-name-display">my-awesome-sticker.png</span>
+          <button class="clear-btn" id="btn-clear-file">Reset</button>
+        </div>
+      </div>
+
+      <!-- Border Styling Panel -->
+      <div class="sidebar-section">
+        <h3 class="section-title">
+          <span style="font-size: 18px;">⚿</span> Border Settings
+        </h3>
+        
+        <!-- Border Size -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Border Size</span>
+            <span class="control-val" id="border-size-val">15px</span>
+          </div>
+          <input type="range" id="input-border-size" min="0" max="60" value="15">
+        </div>
+
+        <!-- Border Color -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Border Color</span>
+          </div>
+          <div class="color-picker-wrapper">
+            <div class="color-input-wrapper">
+              <input type="color" id="input-border-color" value="#ffffff">
+            </div>
+            <input type="text" id="input-border-color-text" class="color-text-input" value="#FFFFFF">
+          </div>
+          <div class="color-presets">
+            <button class="preset-btn" style="background-color: #ffffff;" data-color="#ffffff" title="White"></button>
+            <button class="preset-btn" style="background-color: #000000;" data-color="#000000" title="Black"></button>
+            <button class="preset-btn" style="background-color: #FEE2E2;" data-color="#FEE2E2" title="Soft Pink"></button>
+            <button class="preset-btn" style="background-color: #FEF08A;" data-color="#FEF08A" title="Soft Yellow"></button>
+            <button class="preset-btn" style="background-color: #D1FAE5;" data-color="#D1FAE5" title="Soft Mint"></button>
+            <button class="preset-btn" style="background-color: #DBEAFE;" data-color="#DBEAFE" title="Soft Blue"></button>
+            <button class="preset-btn" style="background-color: #E0E7FF;" data-color="#E0E7FF" title="Soft Indigo"></button>
+          </div>
+        </div>
+
+        <!-- Outline Smoothness / Tension -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Outline Smoothness</span>
+            <span class="control-val" id="border-smoothness-val">80%</span>
+          </div>
+          <input type="range" id="input-border-smoothness" min="0" max="100" value="80">
+        </div>
+      </div>
+
+      <!-- Shadow Styling Panel -->
+      <div class="sidebar-section">
+        <div class="toggle-wrapper" style="margin-bottom: 5px;">
+          <h3 class="section-title" style="margin-bottom: 0;">
+            <span style="font-size: 18px;">☄</span> Sticker Shadow
+          </h3>
+          <label class="switch">
+            <input type="checkbox" id="input-shadow-toggle" checked>
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+
+        <!-- Collapsible Shadow Customization -->
+        <div class="collapsible-panel open" id="shadow-settings-panel">
+          <div class="collapsible-content">
+            
+            <div class="control-group">
+              <div class="control-label">
+                <span>Shadow Intensity (Opacity)</span>
+                <span class="control-val" id="shadow-opacity-val">25%</span>
+              </div>
+              <input type="range" id="input-shadow-opacity" min="0" max="100" value="25">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Blur Radius</span>
+                <span class="control-val" id="shadow-blur-val">12px</span>
+              </div>
+              <input type="range" id="input-shadow-blur" min="0" max="40" value="12">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Offset Vertical (Y)</span>
+                <span class="control-val" id="shadow-offset-y-val">8px</span>
+              </div>
+              <input type="range" id="input-shadow-offset-y" min="-30" max="30" value="8">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Offset Horizontal (X)</span>
+                <span class="control-val" id="shadow-offset-x-val">0px</span>
+              </div>
+              <input type="range" id="input-shadow-offset-x" min="-30" max="30" value="0">
+            </div>
+            
+            <div class="control-group">
+              <div class="control-label">
+                <span>Shadow Color</span>
+              </div>
+              <div class="color-picker-wrapper">
+                <div class="color-input-wrapper">
+                  <input type="color" id="input-shadow-color" value="#000000">
+                </div>
+                <input type="text" id="input-shadow-color-text" class="color-text-input" value="#000000">
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Panel and Figma Note -->
+      <div class="sidebar-section" style="display: flex; flex-direction: column;">
+        <div class="export-panel">
+          <button class="btn btn-primary" id="btn-export-svg" disabled>
+            <span>↓</span> Export as SVG Sticker
+          </button>
+          <button class="btn btn-secondary" id="btn-export-png" disabled>
+            <span>📷</span> Export as PNG Image
+          </button>
+        </div>
+
+        <!-- Figma Integration Info -->
+        <div style="margin-top: 25px; padding: 15px; border-radius: 12px; background: rgba(139, 92, 246, 0.06); border: 1px solid rgba(139, 92, 246, 0.15); font-size: 12px; line-height: 1.6;">
+          <strong style="color: #A78BFA; display: block; margin-bottom: 6px; font-family: var(--font-heading);">✦ Figma Friendly Vectors</strong>
+          Our SVG export includes the original vector layers inside a Figma-compatible group. Once pasted in Figma, you can double-click inside the group to change colors, edit vectors, or resize the sticker outline directly!
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
